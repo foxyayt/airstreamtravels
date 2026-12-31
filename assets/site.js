@@ -20,7 +20,8 @@ var finder=$('finder');
 if(finder){
   var q=$('fq'),maxc=$('fmax'),tag=$('ftag'),sort=$('fsort'),count=$('fcount'),
       region=$('fregion'),month=$('fmonth'),empty=$('fempty');
-  var grid=$('dest-grid')||finder.parentNode.querySelector('.grid')||document.querySelector('.grid');
+  var grid=$('finder-grid')||$('dest-grid')||finder.parentNode.querySelector('.grid')||document.querySelector('.grid');
+  var noun=finder.dataset.noun||'destination guide',nouns=finder.dataset.nounPlural||'destination guides';
   var cards=grid?Array.prototype.slice.call(grid.querySelectorAll('[data-search]')):[];
   var norm=function(x){return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
   var apply=function(){
@@ -42,8 +43,8 @@ if(finder){
       return an<bn?-1:(an>bn?1:0);
     }).forEach(function(c){grid.appendChild(c)});}
     if(count)count.textContent=shown===cards.length
-      ?'Showing all '+cards.length+' destination guides.'
-      :shown+' of '+cards.length+' destinations match.';
+      ?'Showing all '+cards.length+' '+nouns+'.'
+      :shown+' of '+cards.length+' '+nouns+' match.';
     if(empty)empty.hidden=shown!==0;
   };
   var clear=function(){
@@ -217,13 +218,3 @@ out.innerHTML=hits.map(function(x){var e=x[0];return '<li><a href="'+e.u+'"><str
 fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){idx=d;var q=new URLSearchParams(location.search).get('q')||'';if(q){inp.value=q;}run(inp.value);}).catch(function(){status.textContent='Search index could not be loaded. Browse the destination guides instead.';});
 inp.addEventListener('input',function(){run(inp.value);});
 var form=document.getElementById('site-search-form');if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);history.replaceState(null,'','/search/?q='+encodeURIComponent(inp.value.trim()));});})();
-
-;(function(){if(location.pathname!=='/itineraries/')return;var grid=document.querySelector('.grid');if(!grid)return;
-var wrap=document.createElement('div');wrap.className='searchbox';
-wrap.innerHTML='<label class="small" for="itin-q">Filter 50 itineraries</label><input id="itin-q" type="search" placeholder="City, country or vibe…" autocomplete="off"><p class="small" id="itin-count" aria-live="polite"></p>';
-grid.parentNode.insertBefore(wrap,grid);
-var inp=wrap.querySelector('#itin-q'),count=wrap.querySelector('#itin-count'),cards=[].slice.call(grid.querySelectorAll('.card'));
-function norm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
-function run(){var q=norm(inp.value.trim()),n=0;cards.forEach(function(c){var show=!q||norm(c.getAttribute('data-search')||c.textContent).indexOf(q)>-1;c.style.display=show?'':'none';if(show)n++;});
-count.textContent=n+' of '+cards.length+' itineraries'+(n?'':' — no match, try a city or country name');}
-inp.addEventListener('input',run);run();})();
