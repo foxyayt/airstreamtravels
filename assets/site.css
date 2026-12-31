@@ -18,3 +18,17 @@ footer{background:#081e2a;color:#dbe9ec;padding:2.6rem 1.2rem;margin-top:2rem}fo
 input,select{padding:.65rem;border:1px solid #bbb;border-radius:10px;margin:.25rem;font-size:1rem}label{font-family:Helvetica,Arial,sans-serif}
 .bread{font-family:Helvetica,Arial,sans-serif;font-size:.9rem;color:#5b6a72}ul li{margin:.45rem 0}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b544;outline-offset:2px}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;color:#000;padding:.6rem;z-index:99}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem}{.hero{padding:3rem 1.1rem}body{font-size:17px}}
+.toolbox{background:#fff;border:1px solid #e7ddc9;border-radius:22px;padding:1.6rem;box-shadow:0 14px 36px rgba(20,40,50,.10);margin:1.6rem 0}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.toolbox label{display:block;font-weight:700;color:#0a3d4d}
+.toolbox input,.toolbox select{width:100%;margin:.35rem 0 0;padding:.7rem;border:1.5px solid #c9bfa4;border-radius:12px;background:#fffdf7}
+.result{background:linear-gradient(135deg,#081e2a,#0b6e6e);color:#fff;border-radius:18px;padding:1.3rem 1.5rem;margin:1.3rem 0;font-family:Helvetica,Arial,sans-serif}
+.result strong{color:#ffd98a}.result a{color:#ffd98a}
+.result table{background:transparent;box-shadow:none;color:#fff}.result th{background:rgba(255,255,255,.14);color:#fff}.result td{border-bottom:1px solid rgba(255,255,255,.25)}
+button.btn{border:0;cursor:pointer;font-size:1rem}
+.packgroup{background:#fff;border:1px solid #e7ddc9;border-radius:18px;padding:1.1rem 1.4rem;margin:1rem 0}
+.packgroup label{display:block;padding:.3rem 0;font-weight:400}
+.progress{height:14px;background:#eee3cb;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:#0b6e6e;width:0;transition:width .25s}
+.card.rec{outline:3px solid #f2b544;outline-offset:2px}
+.badge{display:inline-block;background:#f2b544;color:#14202b;border-radius:999px;padding:.15rem .7rem;font-family:Helvetica,Arial,sans-serif;font-size:.8rem;font-weight:800}
+@media print{header.site,footer,.btn,nav{display:none!important}.wrap{max-width:none}}

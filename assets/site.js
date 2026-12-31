@@ -1,4 +1,165 @@
-document.addEventListener('DOMContentLoaded',()=>{const y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
-const f=document.getElementById('finder');if(f){const q=document.getElementById('fq'),cards=[...document.querySelectorAll('[data-search]')];q.addEventListener('input',()=>{const v=q.value.toLowerCase();cards.forEach(c=>c.style.display=c.dataset.search.includes(v)?'':'none')})}
-const b=document.getElementById('budget');if(b){const calc=()=>{const d=+document.getElementById('bd').value||0,l=+document.getElementById('bl').value||0,fo=+document.getElementById('bf').value||0,a=+document.getElementById('ba').value||0,t=+document.getElementById('bt').value||0;document.getElementById('bout').textContent='Estimated total: £'+Math.round(d*(l+fo+a)+t).toLocaleString()+' ('+d+' days)'};b.addEventListener('input',calc);calc()}
-const c=document.getElementById('currency');if(c){const rates={USD:1.27,EUR:1.17,AED:4.66,THB:43.5,JPY:190,AUD:1.95};const calc=()=>{const v=+document.getElementById('camt').value||0,r=rates[document.getElementById('ccur').value];document.getElementById('cout').textContent='≈ '+(v*r).toLocaleString(undefined,{maximumFractionDigits:2})+' '+document.getElementById('ccur').value+' (indicative estimate, check live rate before travel)'};c.addEventListener('input',calc);calc()const ws=document.querySelectorAll('[data-widget]');if(ws.length){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const d=e.target;io.unobserve(d);const sc=document.createElement('script');sc.async=true;sc.src=d.dataset.widget;sc.charset='utf-8';d.innerHTML='';d.appendChild(sc)}})},{rootMargin:'300px'});ws.forEach(w=>io.observe(w));new MutationObserver(()=>document.querySelectorAll('.widget iframe:not([title])').forEach(f=>f.title='Live partner search results')).observe(document.body,{childList:true,subtree:true})}});
+
+document.addEventListener('DOMContentLoaded',function(){
+'use strict';
+var y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
+function $(id){return document.getElementById(id)}
+function num(id){var e=$(id);return e?Math.max(0,parseFloat(e.value)||0):0}
+function gbp(v){return '£'+Math.round(v).toLocaleString('en-GB')}
+/* Lazy affiliate widgets (facade keeps CLS and script weight down) */
+var ws=document.querySelectorAll('[data-widget]');
+if(ws.length&&'IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){var d=e.target;io.unobserve(d);
+      var sc=document.createElement('script');sc.async=true;sc.src=d.dataset.widget;sc.charset='utf-8';
+      d.innerHTML='';d.appendChild(sc);}})},{rootMargin:'300px'});
+  ws.forEach(function(w){io.observe(w)});
+  new MutationObserver(function(){document.querySelectorAll('.widget iframe:not([title])').forEach(function(f){f.title='Live partner search results'})}).observe(document.body,{childList:true,subtree:true});
+}
+/* Destination finder (also powers the search box on /destinations/) */
+var finder=$('finder');
+if(finder){
+  var q=$('fq'),maxc=$('fmax'),tag=$('ftag'),sort=$('fsort'),count=$('fcount');
+  var grid=finder.parentNode.querySelector('.grid')||document.querySelector('.grid');
+  var cards=grid?Array.prototype.slice.call(grid.querySelectorAll('[data-search]')):[];
+  var apply=function(){
+    var v=q?q.value.toLowerCase():'',m=maxc?+maxc.value:5,t=tag?tag.value:'',shown=0;
+    cards.forEach(function(c){
+      var ok=(!v||c.dataset.search.indexOf(v)>-1)&&(+c.dataset.cost||3)<=m&&(!t||(c.dataset.tags||'').indexOf(t)>-1);
+      c.style.display=ok?'':'none';if(ok)shown++;});
+    if(sort&&grid){cards.slice().sort(function(a,b){
+      if(sort.value==='cost-asc')return (+a.dataset.cost)-(+b.dataset.cost);
+      if(sort.value==='cost-desc')return (+b.dataset.cost)-(+a.dataset.cost);
+      return a.dataset.name<b.dataset.name?-1:1;
+    }).forEach(function(c){grid.appendChild(c)});}
+    if(count)count.textContent=shown+' of '+cards.length+' destinations match.';
+  };
+  [q,maxc,tag,sort].forEach(function(e){if(e)e.addEventListener('input',apply)});
+  apply();
+}
+/* City data shared by comparator + itinerary builder */
+var cityData=null,cd=$('city-data');
+if(cd){try{cityData=JSON.parse(cd.textContent)}catch(e){cityData=null}}
+function cityBySlug(s){return cityData?cityData.filter(function(c){return c.slug===s})[0]:null}
+/* Cost comparator: relative index only, scaled from the visitor's own daily spend */
+var comp=$('comparator');
+if(comp&&cityData){
+  var runComp=function(){
+    var a=cityBySlug($('ca').value),b=cityBySlug($('cb').value);
+    if(!a||!b)return;
+    var days=Math.max(1,num('cdays')),daily=num('cdaily');
+    var scaled=daily*(b.cost/a.cost);
+    var diff=scaled-daily;
+    $('cout2').innerHTML='<p><strong>'+a.name+'</strong> is '+a.costword+' (cost level '+a.cost+'/5); <strong>'+b.name+'</strong> is '+b.costword+' (level '+b.cost+'/5).</p>'+
+    '<table><tr><th></th><th>'+a.name+'</th><th>'+b.name+' (scaled)</th></tr>'+
+    '<tr><td>Your daily spend</td><td>'+gbp(daily)+'</td><td>'+gbp(scaled)+'</td></tr>'+
+    '<tr><td>'+days+'-day trip</td><td>'+gbp(daily*days)+'</td><td>'+gbp(scaled*days)+'</td></tr></table>'+
+    '<p>'+(Math.abs(diff)<1?'Both cities sit at the same cost level, so your budget should stretch about as far in each.':
+      'On a like-for-like basis '+b.name+' looks roughly '+gbp(Math.abs(diff))+' a day '+(diff>0?'more':'less')+' than '+a.name+' for the same style of trip.')+'</p>'+
+    '<p class="small">This scales <em>your</em> daily spend by the relative cost levels in our city guides. It is a planning index, not a price quote: neighbourhood, season and booking timing move real costs a lot. Compare live flights and stays before you commit.</p>'+
+    '<p><a href="/destinations/'+a.slug+'/">'+a.name+' guide</a> · <a href="/destinations/'+b.slug+'/">'+b.name+' guide</a> · <a href="/tools/travel-budget-calculator/">Build a full budget</a></p>';
+  };
+  comp.addEventListener('input',runComp);runComp();
+}
+/* Itinerary builder */
+var itin=$('itinerary');
+if(itin&&cityData){
+  var splitList=function(s){return s.split(/,\s+(?=[A-Z0-9])/).map(function(x){return x.trim()}).filter(Boolean)};
+  var runItin=function(){
+    var c=cityBySlug($('icity').value);if(!c)return;
+    var days=Math.min(7,Math.max(1,Math.round(num('idays'))||3));
+    var per={relaxed:1,balanced:2,packed:3}[$('ipace').value]||2;
+    var sights=splitList(c.sights),areas=splitList(c.areas),html='';
+    for(var d=1;d<=days;d++){
+      var chunk=sights.slice((d-1)*per,(d-1)*per+per);
+      var area=areas[(d-1)%Math.max(1,areas.length)]||'';
+      html+='<h3>Day '+d+(d===1?' — arrive and settle':d===days?' — slow finish':'')+'</h3><ul>';
+      if(d===1)html+='<li>Arrive via '+c.airport+', check in, and keep the first evening easy.</li>';
+      chunk.forEach(function(s){html+='<li>'+s+'</li>'});
+      if(!chunk.length)html+='<li>A free day: revisit a favourite spot, or take the day trip your hotel or host recommends.</li>';
+      if(area)html+='<li>Base or evening wander: '+area+'.</li>';
+      if(d===days)html+='<li>Leave generous time for the airport; keep documents, cards and chargers in hand luggage.</li>';
+      html+='</ul>';
+    }
+    $('iout').innerHTML='<p><strong>'+days+' days in '+c.name+', '+c.country+'</strong> — best in '+c.best.toLowerCase()+'; currency '+c.currency+'; cost level '+c.cost+'/5 ('+c.costword+').</p>'+html+
+    '<p><a href="/destinations/'+c.slug+'/">Full '+c.name+' guide</a> · <a href="/destinations/'+c.slug+'/things-to-do/">Things to do</a> · <a href="/destinations/'+c.slug+'/where-to-stay/">Where to stay</a> · <a href="/itineraries/'+c.slug+'-3-days/">Our 3-day itinerary</a></p>'+
+    '<p class="small">A starting framework, not a booking: check opening days, timed-entry rules and weather, and book headline attractions ahead in peak season.</p>';
+  };
+  itin.addEventListener('input',runItin);runItin();
+  var ip=$('iprint');if(ip)ip.addEventListener('click',function(){window.print()});
+}
+/* eSIM + insurance chooser */
+var chooser=$('chooser');
+if(chooser){
+  var runChooser=function(){
+    var months=num('chmonths'),data=$('chdata').value,style=$('chstyle').value,countries=num('chcountries');
+    var esim=data==='heavy'?'yesim':(countries>3?'airalo':(data==='light'?'drimsim':'saily'));
+    var notes=[];
+    notes.push(months>=2?'A trip of '+months+' months points to subscription-style nomad cover you can extend from abroad, rather than a fixed-date policy bought before departure.':'For a shorter trip, compare fixed-date travel insurance against nomad cover on medical limits, cancellation and gadget cover.');
+    if(style==='adventure')notes.push('Adventure activities are the classic exclusion trap: confirm every activity you plan is named in the policy wording before you buy.');
+    if(style==='family')notes.push('Travelling as a family: check child age limits, whether children are covered free or at a discount, and family excesses.');
+    if(data==='heavy')notes.push('Heavy data use (video calls, hotspot work) favours larger or unlimited-style eSIM plans; check fair-use caps and whether hotspot use is allowed.');
+    if(countries>3)notes.push('Crossing '+countries+' countries favours a regional or global eSIM over buying a fresh local plan at every border.');
+    if(data==='light')notes.push('Light use (maps, messages, banking) is usually cheapest on a small data plan or a pay-as-you-go travel SIM.');
+    document.querySelectorAll('[data-provider]').forEach(function(card){
+      var rec=card.dataset.provider===esim||card.dataset.provider==='safetywing';
+      card.classList.toggle('rec',rec);
+      var badge=card.querySelector('.badge');if(badge)badge.style.display=rec?'':'none';});
+    $('chout').innerHTML='<p><strong>Your shortlist is highlighted below.</strong></p><ul><li>'+notes.join('</li><li>')+'</li></ul>'+
+    '<p class="small">Recommendations match plan <em>shape</em> to your answers; we do not quote prices here because they change by country, dates and age. Always read the policy wording and plan terms on the provider site before buying.</p>';
+  };
+  chooser.addEventListener('input',runChooser);runChooser();
+}
+/* Budget calculator */
+var budget=$('budget');
+if(budget){
+  var runBudget=function(){
+    var d=num('bd'),l=num('bl'),f=num('bf'),a=num('ba'),t=num('bt'),
+        people=Math.max(1,num('bp')),one=num('bo'),cont=num('bc'),weeks=num('bw');
+    var daily=(l+f+a),stay=d*daily*people,sub=stay+t+one,total=sub*(1+cont/100);
+    $('bout').innerHTML='<p><strong>Estimated total: '+gbp(total)+'</strong> for '+people+' traveller'+(people>1?'s':'')+' over '+d+' days.</p>'+
+    '<table><tr><th>Item</th><th>Amount</th></tr>'+
+    '<tr><td>Lodging, food &amp; activities ('+gbp(daily)+'/person/day)</td><td>'+gbp(stay)+'</td></tr>'+
+    '<tr><td>Transport</td><td>'+gbp(t)+'</td></tr>'+
+    '<tr><td>Insurance, eSIM, visas &amp; one-offs</td><td>'+gbp(one)+'</td></tr>'+
+    '<tr><td>Contingency ('+cont+'%)</td><td>'+gbp(total-sub)+'</td></tr></table>'+
+    '<p>That is '+gbp(total/people)+' per person, or '+gbp(total/Math.max(1,d))+' per day all-in.'+
+    (weeks>0?' Saving over '+weeks+' weeks means putting aside <strong>'+gbp(total/weeks)+' a week</strong>.':'')+'</p>'+
+    '<p class="small">Your inputs, your estimate: verify live flight, hotel and insurance prices before booking, and keep the contingency — trips rarely cost less than planned.</p>';
+  };
+  budget.addEventListener('input',runBudget);runBudget();
+}
+/* Packing checklist */
+var pack=$('packing');
+if(pack){
+  var boxes=Array.prototype.slice.call(pack.querySelectorAll('input[type=checkbox]'));
+  var runPack=function(){
+    var trip=$('ptrip').value,climate=$('pclimate').value;
+    var visible=boxes.filter(function(b){
+      var tags=b.dataset.tags||'all';
+      var show=tags==='all'||tags.indexOf(trip)>-1||tags.indexOf(climate)>-1;
+      b.closest('label').style.display=show?'':'none';return show;});
+    var done=visible.filter(function(b){return b.checked}).length;
+    $('pout').textContent=done+' of '+visible.length+' items packed'+(visible.length&&done===visible.length?' — you are ready to go.':'.');
+    var bar=$('pbar');if(bar)bar.style.width=(visible.length?Math.round(100*done/visible.length):0)+'%';
+  };
+  pack.addEventListener('input',runPack);runPack();
+  var pr=$('preset');if(pr)pr.addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});runPack()});
+  var pp=$('pprint');if(pp)pp.addEventListener('click',function(){window.print()});
+}
+/* Currency converter (indicative planning rates, both directions) */
+var cur=$('currency');
+if(cur){
+  var rates={GBP:1,USD:1.27,EUR:1.17,AED:4.66,THB:43.5,JPY:190,AUD:1.95};
+  var runCur=function(){
+    var amt=num('camt'),from=$('cfrom').value,to=$('cto').value,fee=num('cfee');
+    var gross=amt/rates[from]*rates[to],net=gross*(1-fee/100);
+    $('cout').innerHTML='<p><strong>'+amt.toLocaleString('en-GB')+' '+from+' ≈ '+net.toLocaleString('en-GB',{maximumFractionDigits:2})+' '+to+'</strong>'+
+    (fee>0?' after a '+fee+'% conversion fee (gross '+gross.toLocaleString('en-GB',{maximumFractionDigits:2})+' '+to+')':'')+'.</p>'+
+    '<p class="small">Indicative planning rate: 1 '+from+' ≈ '+(rates[to]/rates[from]).toLocaleString('en-GB',{maximumFractionDigits:4})+' '+to+
+    '. These are round-number planning rates, not live market rates — check the live rate and your card or bureau fee before exchanging or paying.</p>';
+  };
+  cur.addEventListener('input',runCur);runCur();
+  var swap=$('cswap');if(swap)swap.addEventListener('click',function(){
+    var f=$('cfrom');f.value=[$('cto').value,$('cto').value=f.value][0];runCur();});
+}
+});
