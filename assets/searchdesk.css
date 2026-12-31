@@ -1,0 +1,31 @@
+.searchhero{background:linear-gradient(90deg,#062331f5 0%,#092d3bce 38%,#0d2a331a 88%),url(/assets/images/lisbon-1024.webp) center 54%/cover;color:white;padding:58px 0 122px}
+.searchhero h1{margin:14px 0 24px;line-height:1;letter-spacing:-.05em;font-size:clamp(43px,5.3vw,81px)}
+.searchhero nav,.flighthelp,.findrow,.pair{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.searchhero nav a{border-bottom:1px solid #ffffff7a;color:white;text-decoration:none;font:bold 15px/1.8 Arial;margin-right:12px}
+.searchhero nav a:hover{border-color:var(--sun)}
+.tripsearch .searchhero .eyeline{color:#ffba94}
+#airSearch,#fareForm{padding:clamp(17px,2.5vw,34px);background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 28px #0e35420b}
+#airSearch{margin-top:-82px;position:relative;z-index:2}
+#tpwl-search{min-height:82px}#tpwl-tickets:not(:empty){margin-top:18px}
+#airSearch .flighthelp{font-size:15px;border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+.flighthelp{justify-content:space-between;color:#435d65;font-size:16px}.flighthelp a{font-weight:bold}
+.tripsection{display:grid;grid-template-columns:34% minmax(0,1fr);gap:6%;padding:66px 0;border-bottom:1px solid var(--line);align-items:start}
+.tripsection h2,#partners h2{margin-top:12px}.sidecopy p{font-size:17px;color:#36525b}.sidecopy a{font-size:16px;font-weight:bold}
+.tripsearch label{display:block;font:bold 14px/1.35 Arial;color:var(--ink)}
+.tripsection label input,.tripsection label select,.findrow label input,.findrow label select{display:block;width:100%;margin:7px 0 16px;padding:11px;border:1px solid #a7bcb9;background:#fffefa;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:16px}
+.pair fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:10px 0 0;min-width:0}.pair legend{font:bold 17px Arial;padding-right:12px;color:var(--sea)}
+#fareResult{display:block;background:var(--ink);color:white;font-size:15px;padding:18px;border-radius:12px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+#fareResult strong{display:block;color:#ffbd92;font:400 27px/1.3 Georgia;letter-spacing:-.035em;margin-bottom:4px}
+#fareForm button{background:var(--mist);color:var(--sea)}
+#partners{padding:60px 0 90px}.findrow{background:var(--mist);border-radius:16px;padding:18px;align-items:end}.findrow label{flex:1 1 200px}.findrow label input,.findrow label select{margin-bottom:0;background:white}.findrow button{min-height:46px}
+#offerCount{margin:14px 0;font-size:15px}
+#brandgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr));gap:16px}
+.brandcard{padding:22px;background:white;border:1px solid var(--line);border-radius:16px;position:relative}
+.brandcard:hover,.brandcard:focus-within{border-color:var(--sea);background:#f5faf8}
+.brandcard p{font-size:15px;color:#42616b;margin:0}
+.brandcard h3{margin:9px 0;font:400 25px/1.13 Georgia}
+.brandcard h3 a{text-decoration:none}.brandcard a:after{content:"";position:absolute;inset:0}
+.brandcard span{font:bold 11px/1.3 Arial;letter-spacing:.12em;text-transform:uppercase;color:#9c4319}
+@media(max-width:930px){.tripsection{grid-template-columns:1fr;gap:24px;padding:38px 0}.sidecopy{max-width:680px}.searchhero{padding-top:40px}}
+@media(max-width:600px){.searchhero{background-position:63% center}.searchhero nav{gap:7px 12px}.searchhero nav a{font-size:14px;margin-right:0}.pair{gap:10px}.pair fieldset{display:grid;grid-template-rows:repeat(4,1fr)}.pair fieldset label{display:flex;flex-direction:column;justify-content:space-between;font-size:13px}.tripsearch .bound{width:92%}#fareForm,#airSearch{padding:13px}#partners{padding-top:35px}.sidecopy p{font-size:16px}.flighthelp{display:grid}.tripsearch #tpwl-search{min-height:165px}}

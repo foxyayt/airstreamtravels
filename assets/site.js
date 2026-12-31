@@ -5,20 +5,6 @@ var y=document.getElementById('yr');if(y)y.textContent=new Date().getFullYear();
 function $(id){return document.getElementById(id)}
 function num(id){var e=$(id);return e?Math.max(0,parseFloat(e.value)||0):0}
 function gbp(v){return '£'+Math.round(v).toLocaleString('en-GB')}
-/* Partner widgets load only on explicit reader action (consent): no
-   third-party script, cookie or request until the load button is pressed. */
-var ws=document.querySelectorAll('[data-widget]');
-if(ws.length){
-  ws.forEach(function(d){
-    var btn=d.querySelector('.widget-load');
-    if(!btn)return;
-    btn.addEventListener('click',function(){
-      var sc=document.createElement('script');sc.async=true;sc.src=d.dataset.widget;sc.charset='utf-8';
-      const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='Loading partner search…';d.replaceChildren(msg);sc.onload=()=>msg.remove();sc.onerror=()=>msg.textContent='Search unavailable. Please use the links in the guide.';d.appendChild(sc);
-    },{once:true});
-  });
-  new MutationObserver(function(){document.querySelectorAll('.widget iframe:not([title])').forEach(function(f){f.title='Live partner search results'})}).observe(document.body,{childList:true,subtree:true});
-}
 /* Destination finder + destination directory filters (progressive enhancement) */
 var finder=$('finder');
 if(finder){
