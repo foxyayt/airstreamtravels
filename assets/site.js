@@ -14,7 +14,7 @@ if(ws.length){
     if(!btn)return;
     btn.addEventListener('click',function(){
       var sc=document.createElement('script');sc.async=true;sc.src=d.dataset.widget;sc.charset='utf-8';
-      d.innerHTML='<p class="small" role="status">Loading live partner search…</p>';d.appendChild(sc);
+      const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent='Loading partner search…';d.replaceChildren(msg);sc.onload=()=>msg.remove();sc.onerror=()=>msg.textContent='Search unavailable. Please use the links in the guide.';d.appendChild(sc);
     },{once:true});
   });
   new MutationObserver(function(){document.querySelectorAll('.widget iframe:not([title])').forEach(function(f){f.title='Live partner search results'})}).observe(document.body,{childList:true,subtree:true});
@@ -309,7 +309,7 @@ form.addEventListener('submit',function(ev){ev.preventDefault();
  if(details.value.trim())lines.push('','Further details: '+details.value.trim());
  out.value=lines.join(String.fromCharCode(10));
  copyBtn.hidden=false;
- status.textContent='Message prepared below. Nothing has been sent — copy the text and keep it until a verified sending route is published on this page.';});
+ status.textContent='Message prepared below. Nothing has been sent — copy the text into an email to info@airstreamtravels.com.';});
 copyBtn.addEventListener('click',function(){
  function fallback(){out.focus();out.select();
   status.textContent='Copy was not available automatically, so the prepared text is selected — press Ctrl+C or Cmd+C to copy it. Nothing has been sent.';}
