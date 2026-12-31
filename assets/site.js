@@ -162,4 +162,24 @@ if(cur){
   var swap=$('cswap');if(swap)swap.addEventListener('click',function(){
     var f=$('cfrom');f.value=[$('cto').value,$('cto').value=f.value][0];runCur();});
 }
+/* Arrival planner: transfer vs taxi vs rental vs storage vs disruption help */
+var ap=$('arrival');
+if(ap){
+  var runAp=function(){
+    var when=$('apwhen').value,people=Math.max(1,num('appeople')),bags=Math.max(0,num('apbags')),
+        gap=num('apgap'),car=$('apcar').value,disrupted=$('apdisrupted').value;
+    var recs=[];
+    document.querySelectorAll('[data-arrival]').forEach(function(c){c.classList.remove('rec')});
+    var mark=function(k){var c=document.querySelector('[data-arrival="'+k+'"]');if(c)c.classList.add('rec')};
+    if(car==='yes'){recs.push('<strong>Rent a car</strong> — you need wheels beyond arrival day. Compare total price with insurance excess, fuel policy, deposit and child seats, not the daily headline.');mark('rental');}
+    else if(when==='late'||people>=4||bags>=3){recs.push('<strong>Pre-book a private transfer</strong> — '+(when==='late'?'a late-night arrival is exactly when fixed-price, flight-tracked pickups earn their keep':(people>=4?'with '+people+' people a fixed-price vehicle usually beats splitting into taxis':'with '+bags+' bags you want a vehicle sized for your luggage, confirmed in advance'))+'. Confirm flight-number tracking, waiting time, child seats and the exact meeting point before you pay.');mark('transfer');}
+    else{recs.push('<strong>Public transport or a licensed taxi</strong> will usually serve a daytime arrival with light luggage well — check the last departure time and whether your accommodation is a walk from the stop. A pre-booked transfer is the comfort upgrade, not a necessity.');mark('transfer');}
+    if(gap>=3){recs.push('<strong>Store your bags</strong> — a '+gap+'-hour gap before check-in (or after check-out) is sightseeing time if you are not dragging cases. Book storage near where you will actually be, check opening hours against your flight, and keep passport, medication and valuables with you.');mark('storage');}
+    if(disrupted==='yes'){recs.push('<strong>Check disruption compensation</strong> — keep your boarding pass, booking confirmation and any airline messages, note actual arrival delay at your final destination, and check eligibility before accepting vouchers. Rules and deadlines vary by route and jurisdiction; a specialist can check your case, usually for a fee only if they succeed — confirm their terms first.');mark('airhelp');}
+    recs.push('Whatever you book: screenshot the confirmation for offline access, save the provider phone number, and put your accommodation address in the local language on your phone.');
+    $('apout').innerHTML='<p><strong>Your arrival plan</strong></p><ul><li>'+recs.join('</li><li>')+'</li></ul>';
+  };
+  ap.addEventListener('input',runAp);runAp();
+}
+
 });
