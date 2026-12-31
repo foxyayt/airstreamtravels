@@ -155,3 +155,14 @@ main.wrap>p:first-of-type::first-letter{font-size:inherit;float:none;line-height
 
 .kicker::first-letter,.bread::first-letter{font-size:inherit!important;float:none!important;color:inherit!important;padding:0!important}
 .hero{padding-bottom:3.2rem}
+
+/* Gemini/screenshot fix pack 2026-12-31 */
+.herosearch{display:flex;gap:.5rem;width:100%;max-width:680px;margin:1.2rem 0}
+.herosearch input{flex:1;min-width:0;padding:.9rem 1.1rem;border-radius:999px;border:1.5px solid rgba(26,26,26,.25);font-size:1rem}
+.herosearch button{padding:.9rem 1.4rem;border-radius:999px;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+.small,.muted{color:#4a4234}
+nav a{padding:.45rem .35rem;display:inline-block}
+main.wrap{padding-top:1.2rem}
+.heroimg{margin-top:1rem}
+.btn,.chips a{min-height:44px}
