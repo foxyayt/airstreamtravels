@@ -45,6 +45,12 @@ h2[id]{scroll-margin-top:96px}
 #search-results{list-style:none;padding:0}
 #search-results li{background:#fff;border:1px solid #e4d9c3;border-radius:12px;padding:1rem 1.2rem;margin:.7rem 0}
 #search-results p{margin:.3rem 0 0;font-size:.95rem}
+#search-results .rkind{display:inline-block;font-family:Helvetica,Arial,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a5c5c;background:#eef4ec;border:1px solid #cfe0d2;border-radius:999px;padding:.1rem .6rem;margin-bottom:.35rem}
+#search-results .rurl{font-family:Helvetica,Arial,sans-serif;font-size:.82rem;color:#5a6a72}
+.searchbox button.clear{background:#fff;color:#0a5c5c;border:2px solid #0b6e6e}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.chips a{font-family:Helvetica,Arial,sans-serif;font-size:.92rem;font-weight:700;text-decoration:none;color:#0a3d4d;background:#fff;border:1px solid #e4d9c3;border-radius:999px;padding:.35rem .9rem}
+.chips a:hover{border-color:#0b6e6e;color:#0b6e6e}
 @media print{header.site,footer,.widget,.btn,.toc,.skip{display:none!important}body{background:#fff;font-size:12pt}.wrap{max-width:none}h2{border-top:1px solid #999}a{color:#000;text-decoration:none}}
 
 :root{--ink:#101c26;--paper:#f7f3ea;--teal:#0a5c5c;--teal2:#083f46;--gold:#e8a33d;--gold2:#c97e1a;--line:#e3d8c2;--card:#fffdf8;--muted:#5a6a72;--radius:18px;--shadow:0 14px 40px rgba(16,40,52,.10);--shadow2:0 26px 60px rgba(16,40,52,.18)}

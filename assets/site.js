@@ -210,11 +210,77 @@ if(ap){
 
 });
 
-;(function(){var inp=document.getElementById('site-search-input');if(!inp)return;var out=document.getElementById('search-results'),status=document.getElementById('search-status'),idx=null;
-function norm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}function run(q){q=norm((q||'').trim());if(!idx)return;if(q.length<2){out.innerHTML='';status.textContent='Type at least two characters to search '+idx.length+' guides and tools.';return;}
-var terms=q.split(/\s+/),hits=idx.map(function(e){var hay=norm(e.t+' '+e.d+' '+e.u),score=0;terms.forEach(function(t){if(norm(e.t).indexOf(t)>-1)score+=3;else if(hay.indexOf(t)>-1)score+=1;else score-=10;});return[e,score];}).filter(function(x){return x[1]>0;}).sort(function(a,b){return b[1]-a[1];}).slice(0,30);
-status.textContent=hits.length?hits.length+' result'+(hits.length===1?'':'s')+' for “'+q+'”':'No results for “'+q+'” — try a city, country or topic such as insurance, eSIM or itinerary.';
-out.innerHTML=hits.map(function(x){var e=x[0];return '<li><a href="'+e.u+'"><strong>'+e.t+'</strong></a><p>'+e.d+'</p></li>';}).join('');}
-fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){idx=d;var q=new URLSearchParams(location.search).get('q')||'';if(q){inp.value=q;}run(inp.value);}).catch(function(){status.textContent='Search index could not be loaded. Browse the destination guides instead.';});
-inp.addEventListener('input',function(){run(inp.value);});
-var form=document.getElementById('site-search-form');if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);history.replaceState(null,'','/search/?q='+encodeURIComponent(inp.value.trim()));});})();
+;(function(){var inp=document.getElementById('site-search-input');if(!inp)return;
+var out=document.getElementById('search-results'),status=document.getElementById('search-status'),
+clearBtn=document.getElementById('search-clear'),idx=null,timer=null;
+function norm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+ .replace(/ł/g,'l').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ß/g,'ss')
+ .replace(/đ/g,'d').replace(/þ/g,'th').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();}
+function compact(x){return norm(x).replace(/ /g,'');}
+function words(x){return norm(x).split(' ').filter(Boolean);}
+function score(e,terms,phrase){
+ var title=norm(e.t),tw=words(e.t),tags=norm((e.k||'')+' '+(e.g||'')),desc=norm(e.d),url=norm(e.u),
+     hayC=compact(e.t+' '+(e.k||'')+' '+(e.g||'')+' '+e.d+' '+e.u),sc=0;
+ if(phrase&&title.indexOf(phrase)>-1)sc+=60;
+ for(var i=0;i<terms.length;i++){var t=terms[i],hit=0;
+  if(tw.indexOf(t)>-1)hit=Math.max(hit,14);
+  else if(tw.some(function(w){return w.indexOf(t)===0;}))hit=Math.max(hit,9);
+  else if(title.indexOf(t)>-1)hit=Math.max(hit,7);
+  if(words(tags).indexOf(t)>-1)hit=Math.max(hit,6);
+  if(url.split(' ').indexOf(t)>-1)hit=Math.max(hit,5);
+  if(desc.indexOf(t)>-1)hit=Math.max(hit,3);
+  if(!hit&&hayC.indexOf(compact(t))>-1)hit=4;
+  if(!hit)return -1;
+  sc+=hit;}
+ if(e.u==='/search/')return -1;
+ if(terms.length===1&&tw[0]===terms[0])sc+=5;
+ if(/^\/destinations\/[^/]+\/$/.test(e.u))sc+=8;
+ else if(/^\/itineraries\/[^/]+\/$/.test(e.u))sc+=4;
+ else if(/^\/tools\/[^/]+\/$/.test(e.u))sc+=3;
+ else if(e.u.split('/').filter(Boolean).length===1)sc+=2;
+ return sc;}
+function render(hits,total,q){
+ while(out.firstChild)out.removeChild(out.firstChild);
+ hits.forEach(function(e){
+  var li=document.createElement('li');
+  if(e.k){var badge=document.createElement('span');badge.className='rkind';badge.textContent=e.k;li.appendChild(badge);li.appendChild(document.createElement('br'));}
+  var a=document.createElement('a');a.href=e.u;
+  var strong=document.createElement('strong');strong.textContent=e.t;a.appendChild(strong);li.appendChild(a);
+  var p=document.createElement('p');p.textContent=e.d;li.appendChild(p);
+  var u=document.createElement('span');u.className='rurl';u.textContent='airstreamtravels.com'+e.u;li.appendChild(u);
+  out.appendChild(li);});
+ if(!total){status.textContent='No results for “'+q+'”. Try fewer words, a city or country name, or a topic such as insurance, eSIM, visas or itinerary — or browse the starting points below.';}
+ else if(total>hits.length){status.textContent=total+' results for “'+q+'” — showing the top '+hits.length+'. Add a word (a city, or “where to stay”) to narrow it down.';}
+ else{status.textContent=total+' result'+(total===1?'':'s')+' for “'+q+'”.';}}
+function run(raw){
+ var q=(raw||'').trim();
+ if(clearBtn)clearBtn.hidden=!q;
+ if(!idx)return;
+ var terms=words(q);
+ if(!terms.length||q.length<2){while(out.firstChild)out.removeChild(out.firstChild);
+  status.textContent='Type at least two characters to search '+idx.length+' guides and tools.';return;}
+ var phrase=norm(q),hits=[];
+ idx.forEach(function(e){var sc=score(e,terms,phrase);if(sc>0)hits.push([e,sc]);});
+ hits.sort(function(a,b){return b[1]-a[1]||a[0].t.localeCompare(b[0].t);});
+ render(hits.slice(0,30).map(function(x){return x[0];}),hits.length,q);}
+function syncUrl(){var q=inp.value.trim();
+ try{history.replaceState(null,'',q?'/search/?q='+encodeURIComponent(q):'/search/');}catch(e){}}
+function load(){
+ status.textContent='Loading search index…';
+ fetch('/search-index.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+ .then(function(d){if(!Array.isArray(d))throw new Error('bad index');idx=d;
+  var q=new URLSearchParams(location.search).get('q')||'';
+  if(q&&!inp.value)inp.value=q;
+  run(inp.value);})
+ .catch(function(){idx=null;
+  status.textContent='Search could not load its index (you may be offline). Browse the destinations, itineraries or tools below, or ';
+  var b=document.createElement('button');b.type='button';b.textContent='try loading search again';
+  b.addEventListener('click',load);status.appendChild(b);status.appendChild(document.createTextNode('.'));});}
+inp.addEventListener('input',function(){run(inp.value);
+ clearTimeout(timer);timer=setTimeout(syncUrl,400);});
+inp.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&inp.value){
+ inp.value='';run('');syncUrl();}});
+if(clearBtn)clearBtn.addEventListener('click',function(){inp.value='';run('');syncUrl();inp.focus();});
+var form=document.getElementById('site-search-form');
+if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);syncUrl();});
+load();})();
