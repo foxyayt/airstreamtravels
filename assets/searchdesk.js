@@ -39,10 +39,21 @@
   get('offerCount').textContent=count?count+' partner'+(count===1?'':'s'):'No matches. Try a broader search or clear the filters.';
  };
  name.oninput=group.onchange=filter;get('resetOffers').onclick=()=>{name.value=group.value='';filter();name.focus()};filter();
- const ready=()=>get('tpwl-search').childElementCount>0;
- const notice=get('wlWait');
- const probe=new MutationObserver(()=>{if(ready()){notice.hidden=true;probe.disconnect()}});
- probe.observe(get('tpwl-search'),{childList:true,subtree:true});
- if(ready())notice.hidden=true;
- setTimeout(()=>{if(!ready())notice.textContent='Search unavailable here. Try the Aviasales link below or visit our flights guide.'},12500);
+ const host=get('tpwl-search'),notice=get('wlWait');
+ function checkForm(){
+  const content=host.shadowRoot||host;
+  if(!content.querySelector('input,button,iframe,form,[role="textbox"]') && !host.childElementCount)return false;
+  notice.hidden=true;
+  clearInterval(poll);
+  watcher.disconnect();
+  return true;
+ }
+ const watcher=new ResizeObserver(checkForm);
+ const poll=setInterval(checkForm,300);
+ watcher.observe(host);
+ checkForm();
+ setTimeout(()=>{
+  clearInterval(poll);
+  if(!checkForm())notice.textContent='If the search form is unavailable, use the Aviasales link below.';
+ },15000);
 })();
