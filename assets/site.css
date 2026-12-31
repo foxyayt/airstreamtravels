@@ -166,3 +166,17 @@ nav a{padding:.45rem .35rem;display:inline-block}
 main.wrap{padding-top:1.2rem}
 .heroimg{margin-top:1rem}
 .btn,.chips a{min-height:44px}
+
+/* amazing polish pack 2026-12-31 */
+.heroimg{max-height:52vh;object-fit:cover}
+.disclosure{font-size:.85rem!important;line-height:1.5;color:#5a4a2e;background:#fff8ea;border:1px solid #e8d9b0;border-radius:10px;padding:.55rem .9rem}
+.toc{padding:.8rem 1.1rem;font-size:.88rem;border-left-width:3px}
+.toc ol{columns:3}
+@media(max-width:800px){.toc ol{columns:2}}
+.footgrid h2{padding-left:.6rem;border-left:3px solid var(--gold,#f2b544)}
+.widget{min-height:0!important}
+.cardbody p::first-letter{text-transform:uppercase}
+.cardlink{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.stats span{font-size:.82rem;letter-spacing:.08em}
+.byline{margin:.2rem 0 0;color:#5a4a2e}
+h1{margin-bottom:.4rem}
