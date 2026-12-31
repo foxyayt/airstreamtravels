@@ -288,3 +288,32 @@ if(clearBtn)clearBtn.addEventListener('click',function(){inp.value='';run('');sy
 var form=document.getElementById('site-search-form');
 if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);syncUrl();});
 load();})();
+
+;(function(){var form=document.getElementById('contact-builder');if(!form)return;
+var reason=document.getElementById('cb-reason'),url=document.getElementById('cb-url'),
+statement=document.getElementById('cb-statement'),source=document.getElementById('cb-source'),
+details=document.getElementById('cb-details'),out=document.getElementById('cb-output'),
+err=document.getElementById('cb-error'),status=document.getElementById('cb-status'),
+copyBtn=document.getElementById('cb-copy');
+form.addEventListener('submit',function(ev){ev.preventDefault();
+ var text=statement.value.trim();
+ if(!text){err.hidden=false;
+  err.textContent='Enter the statement or issue before preparing your message — quote the exact wording, or summarise the enquiry in one or two sentences.';
+  status.textContent='Nothing has been sent. Add the statement or issue and try again.';
+  statement.focus();return;}
+ err.hidden=true;err.textContent='';
+ var lines=['Subject: '+reason.value+' — AirStream Travels',''];
+ if(url.value.trim())lines.push('Page: '+url.value.trim());
+ lines.push('Statement / issue: '+text);
+ if(source.value.trim())lines.push('Official source / evidence: '+source.value.trim());
+ if(details.value.trim())lines.push('','Further details: '+details.value.trim());
+ out.value=lines.join(String.fromCharCode(10));
+ copyBtn.hidden=false;
+ status.textContent='Message prepared below. Nothing has been sent — copy the text and keep it until a verified sending route is published on this page.';});
+copyBtn.addEventListener('click',function(){
+ function fallback(){out.focus();out.select();
+  status.textContent='Copy was not available automatically, so the prepared text is selected — press Ctrl+C or Cmd+C to copy it. Nothing has been sent.';}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(out.value).then(function(){
+   status.textContent='Prepared text copied. Nothing has been sent to AirStream Travels.';},fallback);
+ }else{fallback();}});})();

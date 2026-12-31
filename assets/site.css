@@ -53,6 +53,11 @@ h2[id]{scroll-margin-top:96px}
 .chips a:hover{border-color:#0b6e6e;color:#0b6e6e}
 @media print{header.site,footer,.widget,.btn,.toc,.skip{display:none!important}body{background:#fff;font-size:12pt}.wrap{max-width:none}h2{border-top:1px solid #999}a{color:#000;text-decoration:none}}
 
+#contact-builder textarea{padding:.75rem .9rem;border:1.5px solid #c9bfa5;border-radius:12px;background:#fffdf8;font:inherit;font-size:1rem;max-width:100%}
+#contact-builder textarea:focus{border-color:var(--teal);outline:3px solid rgba(232,163,61,.45)}
+#contact-builder input{max-width:100%}
+#cb-error{color:#8a1f1f;font-weight:700}
+
 :root{--ink:#101c26;--paper:#f7f3ea;--teal:#0a5c5c;--teal2:#083f46;--gold:#e8a33d;--gold2:#c97e1a;--line:#e3d8c2;--card:#fffdf8;--muted:#5a6a72;--radius:18px;--shadow:0 14px 40px rgba(16,40,52,.10);--shadow2:0 26px 60px rgba(16,40,52,.18)}
 html{scroll-behavior:smooth}body{font-family:Georgia,'Iowan Old Style',serif;background:var(--paper);color:var(--ink);font-size:18.5px;line-height:1.75}
 ::selection{background:var(--gold);color:#101c26}
