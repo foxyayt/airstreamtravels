@@ -126,3 +126,11 @@ footer{background:#0c0c0c;border-top:0;border-radius:44px 44px 0 0;margin-top:4r
 .herosearch input:focus{outline:none}.herosearch:focus-within{outline:3px solid #e8a33d}
 .herosearch button{background:#c97e1a;color:#fff;border:0;border-radius:999px;padding:.65rem 1.5rem;font-weight:700;cursor:pointer}
 .sr{position:absolute;left:-9999px}
+.destmeta{font-size:.88rem;color:#525252;line-height:1.55}
+.destlinks{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem!important}
+.destlinks a{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(26,26,26,.18);border-radius:999px;padding:.32rem .7rem;color:#0a5c5c;background:#fff}
+.destlinks a:hover{border-color:#c97e1a;color:#a96a14}
+.regionchips{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.regionchip{text-decoration:none;border:1px solid rgba(26,26,26,.18);border-radius:999px;padding:.4rem .85rem;font-size:.92rem;font-weight:600;color:#0a3d4d;background:#fffdf8}
+.regionchip:hover{border-color:#c97e1a;color:#a96a14}
+#fempty h3{margin-top:0}

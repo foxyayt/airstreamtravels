@@ -15,25 +15,50 @@ if(ws.length&&'IntersectionObserver' in window){
   ws.forEach(function(w){io.observe(w)});
   new MutationObserver(function(){document.querySelectorAll('.widget iframe:not([title])').forEach(function(f){f.title='Live partner search results'})}).observe(document.body,{childList:true,subtree:true});
 }
-/* Destination finder (also powers the search box on /destinations/) */
+/* Destination finder + destination directory filters (progressive enhancement) */
 var finder=$('finder');
 if(finder){
-  var q=$('fq'),maxc=$('fmax'),tag=$('ftag'),sort=$('fsort'),count=$('fcount');
-  var grid=finder.parentNode.querySelector('.grid')||document.querySelector('.grid');
+  var q=$('fq'),maxc=$('fmax'),tag=$('ftag'),sort=$('fsort'),count=$('fcount'),
+      region=$('fregion'),month=$('fmonth'),empty=$('fempty');
+  var grid=$('dest-grid')||finder.parentNode.querySelector('.grid')||document.querySelector('.grid');
   var cards=grid?Array.prototype.slice.call(grid.querySelectorAll('[data-search]')):[];
+  var norm=function(x){return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
   var apply=function(){
-    var v=q?q.value.toLowerCase():'',m=maxc?+maxc.value:5,t=tag?tag.value:'',shown=0;
+    var terms=norm(q?q.value:'').split(/\s+/).filter(Boolean),
+        m=maxc?+maxc.value:5,t=tag?tag.value:'',r=region?region.value:'',
+        mo=month?month.value:'',shown=0;
     cards.forEach(function(c){
-      var ok=(!v||c.dataset.search.indexOf(v)>-1)&&(+c.dataset.cost||3)<=m&&(!t||(c.dataset.tags||'').indexOf(t)>-1);
+      var hay=norm(c.dataset.search||'');
+      var ok=terms.every(function(term){return hay.indexOf(term)>-1;})
+        &&(+c.dataset.cost||3)<=m
+        &&(!t||(' '+(c.dataset.tags||'')+' ').indexOf(' '+t+' ')>-1)
+        &&(!r||c.dataset.region===r)
+        &&(!mo||(','+(c.dataset.months||'')+',').indexOf(','+mo+',')>-1);
       c.style.display=ok?'':'none';if(ok)shown++;});
     if(sort&&grid){cards.slice().sort(function(a,b){
       if(sort.value==='cost-asc')return (+a.dataset.cost)-(+b.dataset.cost);
       if(sort.value==='cost-desc')return (+b.dataset.cost)-(+a.dataset.cost);
-      return a.dataset.name<b.dataset.name?-1:1;
+      var an=norm(a.dataset.name||''),bn=norm(b.dataset.name||'');
+      return an<bn?-1:(an>bn?1:0);
     }).forEach(function(c){grid.appendChild(c)});}
-    if(count)count.textContent=shown+' of '+cards.length+' destinations match.';
+    if(count)count.textContent=shown===cards.length
+      ?'Showing all '+cards.length+' destination guides.'
+      :shown+' of '+cards.length+' destinations match.';
+    if(empty)empty.hidden=shown!==0;
   };
-  [q,maxc,tag,sort].forEach(function(e){if(e)e.addEventListener('input',apply)});
+  var clear=function(){
+    if(q)q.value='';if(maxc)maxc.value='5';if(tag)tag.value='';
+    if(region)region.value='';if(month)month.value='';if(sort)sort.value='name';
+    apply();};
+  [q,maxc,tag,sort,region,month].forEach(function(e){
+    if(e)e.addEventListener('input',apply);
+    if(e)e.addEventListener('change',apply);});
+  document.querySelectorAll('.fclear').forEach(function(b){
+    b.addEventListener('click',clear);});
+  document.querySelectorAll('[data-set-region]').forEach(function(a){
+    a.addEventListener('click',function(ev){
+      if(!region)return;ev.preventDefault();region.value=a.dataset.setRegion;
+      apply();if(grid)grid.scrollIntoView({behavior:'smooth',block:'start'});});});
   apply();
 }
 /* City data shared by comparator + itinerary builder */
@@ -192,3 +217,13 @@ out.innerHTML=hits.map(function(x){var e=x[0];return '<li><a href="'+e.u+'"><str
 fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){idx=d;var q=new URLSearchParams(location.search).get('q')||'';if(q){inp.value=q;}run(inp.value);}).catch(function(){status.textContent='Search index could not be loaded. Browse the destination guides instead.';});
 inp.addEventListener('input',function(){run(inp.value);});
 var form=document.getElementById('site-search-form');if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);history.replaceState(null,'','/search/?q='+encodeURIComponent(inp.value.trim()));});})();
+
+;(function(){if(location.pathname!=='/itineraries/')return;var grid=document.querySelector('.grid');if(!grid)return;
+var wrap=document.createElement('div');wrap.className='searchbox';
+wrap.innerHTML='<label class="small" for="itin-q">Filter 50 itineraries</label><input id="itin-q" type="search" placeholder="City, country or vibe…" autocomplete="off"><p class="small" id="itin-count" aria-live="polite"></p>';
+grid.parentNode.insertBefore(wrap,grid);
+var inp=wrap.querySelector('#itin-q'),count=wrap.querySelector('#itin-count'),cards=[].slice.call(grid.querySelectorAll('.card'));
+function norm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function run(){var q=norm(inp.value.trim()),n=0;cards.forEach(function(c){var show=!q||norm(c.getAttribute('data-search')||c.textContent).indexOf(q)>-1;c.style.display=show?'':'none';if(show)n++;});
+count.textContent=n+' of '+cards.length+' itineraries'+(n?'':' — no match, try a city or country name');}
+inp.addEventListener('input',run);run();})();
