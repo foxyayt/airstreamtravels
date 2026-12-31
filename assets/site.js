@@ -183,3 +183,12 @@ if(ap){
 }
 
 });
+
+;(function(){var inp=document.getElementById('site-search-input');if(!inp)return;var out=document.getElementById('search-results'),status=document.getElementById('search-status'),idx=null;
+function run(q){q=(q||'').trim().toLowerCase();if(!idx)return;if(q.length<2){out.innerHTML='';status.textContent='Type at least two characters to search '+idx.length+' guides and tools.';return;}
+var terms=q.split(/\s+/),hits=idx.map(function(e){var hay=(e.t+' '+e.d+' '+e.u).toLowerCase(),score=0;terms.forEach(function(t){if(e.t.toLowerCase().indexOf(t)>-1)score+=3;else if(hay.indexOf(t)>-1)score+=1;else score-=10;});return[e,score];}).filter(function(x){return x[1]>0;}).sort(function(a,b){return b[1]-a[1];}).slice(0,30);
+status.textContent=hits.length?hits.length+' result'+(hits.length===1?'':'s')+' for “'+q+'”':'No results for “'+q+'” — try a city, country or topic such as insurance, eSIM or itinerary.';
+out.innerHTML=hits.map(function(x){var e=x[0];return '<li><a href="'+e.u+'"><strong>'+e.t+'</strong></a><p>'+e.d+'</p></li>';}).join('');}
+fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){idx=d;var q=new URLSearchParams(location.search).get('q')||'';if(q){inp.value=q;}run(inp.value);}).catch(function(){status.textContent='Search index could not be loaded. Browse the destination guides instead.';});
+inp.addEventListener('input',function(){run(inp.value);});
+var form=document.getElementById('site-search-form');if(form)form.addEventListener('submit',function(ev){ev.preventDefault();run(inp.value);history.replaceState(null,'','/search/?q='+encodeURIComponent(inp.value.trim()));});})();
